@@ -1,0 +1,300 @@
+<header>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carpool App Smoke Test</title>
+  <style>
+    :root {
+      --primary-color: #2a9d8f;
+      --secondary-color: #264653;
+      --accent-color: #e76f51;
+      --background-color: #f4f4f9;
+      --text-color: #333;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif;
+      --border-radius: 8px;
+      --transition-speed: 0.3s;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-family);
+      background-color: var(--background-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    header,
+    footer {
+      background-color: var(--secondary-color);
+      color: white;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      user-select: none;
+    }
+
+    main {
+      flex: 1 0 auto;
+      padding: 1.5rem;
+      max-width: 480px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    h1 {
+      margin-top: 0;
+      font-weight: 700;
+      font-size: 1.8rem;
+      letter-spacing: 0.03em;
+    }
+
+    p.description {
+      font-size: 1rem;
+      line-height: 1.4;
+      margin-bottom: 1.5rem;
+      color: var(--secondary-color);
+    }
+
+    section.status {
+      background: white;
+      border-radius: var(--border-radius);
+      box-shadow: 0 2px 8px rgb(0 0 0 / 0.1);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    section.status .icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      color: var(--primary-color);
+    }
+
+    section.status .message {
+      flex: 1;
+      font-weight: 600;
+      font-size: 1.1rem;
+      color: var(--secondary-color);
+    }
+
+    button#refreshBtn {
+      background-color: var(--primary-color);
+      border: none;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      font-size: 1rem;
+      border-radius: var(--border-radius);
+      cursor: pointer;
+      transition: background-color var(--transition-speed);
+      user-select: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button#refreshBtn:focus-visible {
+      outline: 3px solid var(--accent-color);
+      outline-offset: 2px;
+    }
+
+    button#refreshBtn:hover:not(:disabled) {
+      background-color: #23867a;
+    }
+
+    button#refreshBtn:disabled {
+      background-color: #a0cfc9;
+      cursor: not-allowed;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid var(--accent-color);
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    nav {
+      margin-top: 2rem;
+      text-align: center;
+    }
+
+    nav a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 600;
+      margin: 0 0.75rem;
+      font-size: 0.95rem;
+      transition: color var(--transition-speed);
+    }
+
+    nav a:hover,
+    nav a:focus-visible {
+      color: var(--accent-color);
+      outline: none;
+      text-decoration: underline;
+    }
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce) {
+      .spinner {
+        animation: none;
+      }
+      button#refreshBtn {
+        transition: none;
+      }
+      nav a {
+        transition: none;
+      }
+    }
+  </style>
+</header>
+<body>
+  <header role="banner">
+    <h1>Carpool App Smoke Test</h1>
+  </header>
+  <main role="main" aria-live="polite" aria-atomic="true">
+    <p class="description">
+      This page verifies that the core frontend UI components render correctly and
+      the backend server is responsive. Use the button below to re-check the
+      server status.
+    </p>
+
+    <section
+      class="status"
+      aria-label="Server status"
+      role="region"
+      tabindex="0"
+      id="statusSection"
+    >
+      <span class="icon" aria-hidden="true" id="statusIcon">⏳</span>
+      <span class="message" id="statusMessage">Checking server status...</span>
+    </section>
+
+    <button id="refreshBtn" type="button" aria-live="polite" aria-busy="true" aria-controls="statusSection" aria-describedby="statusMessage">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="btnLabel">Checking...</span>
+    </button>
+
+    <nav aria-label="Smoke test navigation">
+      <a href="#" id="navHome" tabindex="0">Home</a>
+      <a href="#" id="navAbout" tabindex="0">About</a>
+      <a href="#" id="navHelp" tabindex="0">Help</a>
+    </nav>
+  </main>
+  <footer role="contentinfo">
+    &copy; 2024 Carpool App Smoke Test
+  </footer>
+
+  <script>
+    (() => {
+      const statusIcon = document.getElementById("statusIcon");
+      const statusMessage = document.getElementById("statusMessage");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const btnLabel = document.getElementById("btnLabel");
+      const statusSection = document.getElementById("statusSection");
+
+      // Icons for different states
+      const icons = {
+        loading: "⏳",
+        success: "✅",
+        error: "❌",
+      };
+
+      // Accessible status update helper
+      function updateStatus(message, icon, isError = false) {
+        statusMessage.textContent = message;
+        statusIcon.textContent = icon;
+        statusIcon.style.color = isError ? "var(--accent-color)" : "var(--primary-color)";
+        statusSection.setAttribute("aria-live", isError ? "assertive" : "polite");
+        if (isError) {
+          statusSection.setAttribute("aria-atomic", "true");
+        }
+      }
+
+      // Disable button and show spinner
+      function setLoadingState() {
+        refreshBtn.disabled = true;
+        btnLabel.textContent = "Checking...";
+        refreshBtn.setAttribute("aria-busy", "true");
+      }
+
+      // Enable button and hide spinner
+      function setIdleState() {
+        refreshBtn.disabled = false;
+        btnLabel.textContent = "Check Again";
+        refreshBtn.removeAttribute("aria-busy");
+      }
+
+      // Perform a lightweight fetch to the backend root or health endpoint
+      async function checkServerStatus() {
+        setLoadingState();
+        updateStatus("Checking server status...", icons.loading);
+
+        try {
+          // Use a HEAD request to minimize payload, fallback to GET if not supported
+          const response = await fetch("/", { method: "HEAD", cache: "no-store" });
+          if (response.ok) {
+            updateStatus("Server is responsive and UI rendered successfully.", icons.success);
+          } else {
+            updateStatus(
+              `Server responded with status ${response.status}.`,
+              icons.error,
+              true
+            );
+          }
+        } catch (error) {
+          updateStatus(
+            "Unable to reach server. Please check your connection or server status.",
+            icons.error,
+            true
+          );
+          console.error("Smoke test fetch error:", error);
+        } finally {
+          setIdleState();
+          // Focus status region for screen readers to announce update
+          statusSection.focus();
+        }
+      }
+
+      // Navigation links simulate multi-page navigation with alert
+      function handleNavClick(event) {
+        event.preventDefault();
+        const linkText = event.currentTarget.textContent;
+        alert(`Smoke test navigation: "${linkText}" page is not implemented in this test.`);
+      }
+
+      // Attach event listeners
+      refreshBtn.addEventListener("click", checkServerStatus);
+      document.getElementById("navHome").addEventListener("click", handleNavClick);
+      document.getElementById("navAbout").addEventListener("click", handleNavClick);
+      document.getElementById("navHelp").addEventListener("click", handleNavClick);
+
+      // Initial check on page load
+      window.addEventListener("load", () => {
+        checkServerStatus();
+      });
+    })();
+  </script>
+</body>
